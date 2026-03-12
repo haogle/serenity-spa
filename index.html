@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Serenity Spa — Your Urban Oasis of Calm</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+  *{font-family:'Inter',system-ui,sans-serif;margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:#fafafa;color:#111;}
+  .line-clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .backdrop-blur-sm{backdrop-filter:blur(4px);}
+  .from-rose-500{--tw-gradient-from:#f43f5e;}.to-pink-600{--tw-gradient-to:#db2777;}
+  .from-pink-100{--tw-gradient-from:#fce7f3;}
+  .via-pink-200{--tw-gradient-stops:var(--tw-gradient-from),#fbcfe8,var(--tw-gradient-to,rgba(251,207,232,0));}
+  .via-pink-50{--tw-gradient-stops:var(--tw-gradient-from),#fdf2f8,var(--tw-gradient-to,rgba(253,242,248,0));}
+  .to-rose-100{--tw-gradient-to:#ffe4e6;}
+  .bg-rose-500{background-color:#f43f5e;}.bg-rose-50{background-color:#fff1f2;}
+  .text-rose-500{color:#f43f5e;}.text-rose-600{color:#e11d48;}.text-rose-700{color:#be123c;}
+  .hover\:text-rose-600:hover{color:#e11d48;}.hover\:bg-rose-50:hover{background-color:#fff1f2;}
+  .border-rose-200{border-color:#fecdd3;}
+  .tracking-tight{letter-spacing:-0.025em;}
+  .shadow-2xl{box-shadow:0 25px 50px -12px rgba(0,0,0,0.25);}
+  .antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
+  @media(max-width:768px){
+    .hero-grid{grid-template-columns:1fr!important;padding:32px 24px!important;}
+    .hidden{display:none!important;}
+  }
+  @media(min-width:769px){
+    .md\:flex{display:flex!important;}
+    .md\:inline-flex{display:inline-flex!important;}
+    .md\:hidden{display:none!important;}
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback} = React;
+
+// =============================================
+// SHARED DATA
+// =============================================
+const BRAND = {
+  name:"Serenity Spa",
+  tagline:"Your Urban Oasis of Calm",
+  phone:"+1 (305) 555-0188",
+  address:"1450 Ocean Drive, Suite 200, Miami, FL 33139",
+  timezone:"New York / Eastern",
+  announcement:"Welcome to Serenity Spa — Book your escape today",
+};
+
+const HOURS = [
+  {day:"Monday",time:"10:00 AM – 8:00 PM"},
+  {day:"Tuesday",time:"10:00 AM – 8:00 PM"},
+  {day:"Wednesday",time:"10:00 AM – 8:00 PM"},
+  {day:"Thursday",time:"10:00 AM – 8:00 PM"},
+  {day:"Friday",time:"10:00 AM – 9:00 PM"},
+  {day:"Saturday",time:"9:00 AM – 9:00 PM"},
+  {day:"Sunday",time:"10:00 AM – 6:00 PM"},
+];
+
+// Homepage display categories (simplified for cards)
+const HOMEPAGE_CATEGORIES = [
+  {name:"Therapeutic Massage",services:[
+    {id:1,title:"Swedish Relaxation",price:95,duration:"60 min",desc:"Gentle, flowing strokes designed to ease tension, improve circulation, and promote deep relaxation throughout the body.",tag:"Most Popular",img:"https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=400&h=300&fit=crop"},
+    {id:2,title:"Deep Tissue Therapy",price:110,duration:"75 min",desc:"Targeted pressure techniques to release chronic muscle knots, reduce pain, and restore mobility in problem areas.",tag:"Deep Relief",img:"https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=400&h=300&fit=crop"},
+    {id:3,title:"Hot Stone Balance",price:120,duration:"90 min",desc:"Heated basalt stones placed along energy lines to melt away stress, warm deep tissue, and restore energetic harmony.",tag:"Premium",img:"https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?w=400&h=300&fit=crop"},
+  ]},
+  {name:"Aromatherapy & Wellness",services:[
+    {id:4,title:"Essential Oil Journey",price:100,duration:"60 min",desc:"Custom-blended essential oils matched to your mood, paired with gentle massage to harmonize body, mind, and spirit.",tag:"Signature",img:"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=300&fit=crop"},
+  ]},
+];
+
+// Booking flow categories (detailed with options)
+const SERVICE_CATEGORIES = [
+  {name:"Therapeutic Massage",services:[
+    {id:"s1",title:"Swedish Relaxation",price:95,duration:60,desc:"Gentle flowing strokes to ease tension, improve circulation, and promote deep relaxation.",tag:"Swedish Deep Relaxation",
+      options:[{id:"o1",name:"Base Only",price:95,duration:60},{id:"o2",name:"Hot Stone Add-on",price:110,duration:60,extra:15},{id:"o3",name:"Essential Oil Blend",price:105,duration:60,extra:10}]},
+    {id:"s2",title:"Thai Traditional",price:95,duration:75,desc:"Traditional stretching combined with acupressure to unblock meridians and improve flexibility.",tag:"Swedish Deep Relaxation",
+      options:[{id:"o4",name:"Base Only",price:95,duration:75}]},
+    {id:"s3",title:"Foot Reflexology",price:65,duration:45,desc:"Professional foot acupressure massage stimulating reflex zones to relieve fatigue and stress.",tag:"Swedish Deep Relaxation",
+      options:[{id:"o5",name:"Base Only",price:65,duration:45}]},
+  ]},
+  {name:"Deep Therapy",services:[
+    {id:"s4",title:"Deep Tissue Massage",price:105,duration:60,desc:"Targeting deep muscle tissue to relieve chronic pain and muscle stiffness, restoring vitality.",tag:"Deep Tissue Recovery",
+      options:[{id:"o6",name:"Base Only",price:105,duration:60},{id:"o7",name:"Hot Stone Combo",price:120,duration:60,extra:15}]},
+  ]},
+  {name:"Aromatherapy & Wellness",services:[
+    {id:"s5",title:"Hot Stone Energy",price:95,duration:60,desc:"Warm volcanic stones with essential oil massage for deep muscle relaxation and balanced energy.",tag:"Hot Stone Energy Balance",
+      options:[{id:"o8",name:"Base Only",price:95,duration:60}]},
+    {id:"s6",title:"Essential Oil Aromatherapy",price:95,duration:60,desc:"Natural plant essential oil blends to soothe emotional stress and improve sleep quality.",tag:"Hot Stone Energy Balance",
+      options:[{id:"o9",name:"Base Only",price:95,duration:60}]},
+  ]},
+  {name:"Private Custom",services:[
+    {id:"s7",title:"Couples Retreat",price:185,duration:60,desc:"Private couples suite to share relaxation time, enhancing emotional connection and harmony.",tag:"Couples Healing Journey",
+      options:[{id:"o10",name:"Base Only",price:185,duration:60}]},
+    {id:"s8",title:"VIP Premium Package",price:210,duration:90,desc:"Full-body massage + aromatherapy + facial care for a complete body-mind healing journey.",tag:"Couples Healing Journey",
+      options:[{id:"o11",name:"Base Only",price:210,duration:90}]},
+  ]},
+  {name:"Add On",services:[
+    {id:"s9",title:"Essential Oil Upgrade",price:10,duration:0,desc:"",tag:"",
+      options:[{id:"o12",name:"Base Only",price:10,duration:0}]},
+  ]},
+];
+
+const THERAPISTS = [
+  {id:"t0",name:"Any Available",role:"",skills:[],isAny:true},
+  {id:"t1",name:"Emma",role:"Senior Therapist",skills:["Deep Tissue","Aromatherapy"]},
+  {id:"t2",name:"Lily",role:"Lead Therapist",skills:["Swedish","Hot Stone"]},
+  {id:"t3",name:"Jake",role:"Therapist",skills:["Thai","Reflexology"]},
+];
+
+const STEP_LABELS = ["Select Service","Select Option","Select Therapist","Review Services","Select Date & Time","Confirm Information"];
+
+const HERO_SLIDES = [
+  {title:"Relax & Restore",desc:"Experience our signature aromatherapy and deep tissue treatments in a tranquil setting designed for total relaxation.",img:"https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=600&h=400&fit=crop"},
+  {title:"Couples Retreat",desc:"Share a moment of serenity with your partner in our private couples suite with aromatherapy and champagne service.",img:"https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?w=600&h=400&fit=crop"},
+  {title:"Revitalize Your Body",desc:"Our expert therapists blend Eastern and Western techniques for a fully personalized healing experience.",img:"https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=600&h=400&fit=crop"},
+];
+
+const NAV_ITEMS = [
+  {label:"Home",href:"#home"},
+  {label:"Services",href:"#services"},
+  {label:"Bookings",href:"#bookings"},
+  {label:"Gallery",href:"#gallery"},
+  {label:"Gift Cards",href:"#gift-cards"},
+];
+
+const REVIEWS = [
+  {name:"Sarah M.",rating:5,text:"The best massage experience I've ever had. The atmosphere was incredibly calming and the therapist was amazing.",color:"#fecdd3"},
+  {name:"James L.",rating:5,text:"Booked a couples session for our anniversary. Absolutely perfect — we'll definitely be returning soon.",color:"#e9d5ff"},
+  {name:"Michelle K.",rating:5,text:"Professional from start to finish. The hot stone treatment completely transformed my back pain. Highly recommend!",color:"#fce7f3"},
+];
+
+const GIFT_CARDS = [
+  {id:1,type:"Relaxation Package",price:150,orig:120,gradient:"linear-gradient(135deg,#f43f5e,#dc2626)",validity:null},
+  {id:2,type:"Membership Card",price:250,orig:250,gradient:"linear-gradient(135deg,#b45309,#78350f)",validity:"Valid for 1 year"},
+  {id:3,type:"Welcome Gift",price:200,orig:200,gradient:"linear-gradient(135deg,#7dd3fc,#c084fc)",validity:"Valid for 3 months",includes:["Swedish Massage ×2","Deep Tissue ×1"]},
+  {id:4,type:"Premium Gold",price:350,orig:350,gradient:"linear-gradient(135deg,#ca8a04,#78350f)",validity:"Valid for 6 months"},
+];
+
+// =============================================
+// SHARED ICONS
+// =============================================
+function StarIcon({filled}){
+  return <svg xmlns="http://www.w3.org/2000/svg" style={{width:16,height:16}} fill={filled?"#F59E0B":"none"} viewBox="0 0 24 24" stroke="#F59E0B" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>;
+}
+const CheckIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>;
+const ClockIcon = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>;
+const XIcon = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>;
+const ShuffleIcon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>;
+const ArrowLeftIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>;
+
+// =============================================
+// HOMEPAGE COMPONENTS
+// =============================================
+function Navbar({onNavigateBooking}){
+  const [active,setActive]=useState("Home");
+  const [open,setOpen]=useState(false);
+  const handleNav=(item)=>{
+    setActive(item.label);
+    if(item.label==="Bookings"){onNavigateBooking();return;}
+  };
+  return (
+    <header style={{position:'sticky',top:0,zIndex:50,backgroundColor:'rgba(255,255,255,0.97)',boxShadow:'0 1px 3px rgba(0,0,0,0.06)'}}>
+      <div style={{maxWidth:1280,margin:'0 auto',padding:'0 24px',display:'flex',alignItems:'center',justifyContent:'space-between',height:64}}>
+        <a href="#home" style={{fontSize:20,fontWeight:800,color:'#111',textDecoration:'none',letterSpacing:'-0.025em'}}>{BRAND.name.toLowerCase()}</a>
+        <nav style={{display:'flex',alignItems:'center',gap:4}} className="hidden md:flex">
+          {NAV_ITEMS.map(item=>(
+            <a key={item.label} href={item.label==="Bookings"?"#":item.href} onClick={(e)=>{if(item.label==="Bookings")e.preventDefault();handleNav(item);}}
+              style={{padding:'8px 16px',borderRadius:9999,fontSize:14,fontWeight:500,textDecoration:'none',transition:'all 0.2s',
+                backgroundColor:active===item.label?'#f43f5e':'transparent',
+                color:active===item.label?'#fff':'#374151',
+                boxShadow:active===item.label?'0 4px 6px rgba(244,63,94,0.3)':'none'
+              }}>{item.label}</a>
+          ))}
+        </nav>
+        <a href="#" onClick={(e)=>{e.preventDefault();onNavigateBooking();}} className="hidden md:inline-flex" style={{padding:'10px 24px',borderRadius:9999,background:'linear-gradient(135deg,#f43f5e,#db2777)',color:'#fff',fontSize:14,fontWeight:700,textDecoration:'none',boxShadow:'0 10px 15px rgba(244,63,94,0.3)',transition:'all 0.2s'}}>BOOK NOW</a>
+        <button onClick={()=>setOpen(!open)} className="md:hidden" style={{background:'none',border:'none',cursor:'pointer',padding:8}}>
+          <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="#374151" strokeWidth={2}>
+            {open?<path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>:<path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16"/>}
+          </svg>
+        </button>
+      </div>
+      {open&&(
+        <div className="md:hidden" style={{background:'#fff',borderTop:'1px solid #f3f4f6',padding:16}}>
+          {NAV_ITEMS.map(item=>(
+            <a key={item.label} href={item.label==="Bookings"?"#":item.href} onClick={(e)=>{if(item.label==="Bookings")e.preventDefault();handleNav(item);setOpen(false);}}
+              style={{display:'block',padding:'12px 16px',borderRadius:12,fontSize:14,fontWeight:500,textDecoration:'none',marginBottom:4,
+                backgroundColor:active===item.label?'#f43f5e':'transparent',color:active===item.label?'#fff':'#374151'
+              }}>{item.label}</a>
+          ))}
+          <a href="#" onClick={(e)=>{e.preventDefault();onNavigateBooking();setOpen(false);}} style={{display:'block',textAlign:'center',marginTop:8,padding:'12px 24px',borderRadius:9999,background:'linear-gradient(135deg,#f43f5e,#db2777)',color:'#fff',fontWeight:700,textDecoration:'none'}}>BOOK NOW</a>
+        </div>
+      )}
+    </header>
+  );
+}
+
+function AnnouncementBar(){
+  return <div style={{width:'100%',background:'linear-gradient(90deg,#fce7f3,#fbcfe8,#fce7f3)',padding:'8px 0',textAlign:'center',fontSize:14,color:'#be123c',fontWeight:500}}>{BRAND.announcement}</div>;
+}
+
+function ShopInfoSection(){
+  return (
+    <section id="home" style={{padding:'64px 24px',maxWidth:1280,margin:'0 auto'}}>
+      <div style={{textAlign:'center',marginBottom:48}}>
+        <h2 style={{fontSize:42,fontWeight:900,color:'#111',marginBottom:12}}>Shop Information</h2>
+        <p style={{color:'#6b7280',fontSize:18}}>Address, hours, and contact details in one place.</p>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(320px,1fr))',gap:32}}>
+        <div style={{background:'#fff',borderRadius:16,padding:32,boxShadow:'0 1px 3px rgba(0,0,0,0.05)',border:'1px solid #f3f4f6'}}>
+          <p style={{fontSize:11,fontWeight:700,color:'#f43f5e',letterSpacing:'0.2em',textTransform:'uppercase',marginBottom:8}}>ABOUT</p>
+          <h3 style={{fontSize:28,fontWeight:900,color:'#111',marginBottom:24}}>{BRAND.name.toLowerCase()}</h3>
+          <div style={{display:'flex',gap:16,marginBottom:12,alignItems:'flex-start'}}>
+            <span style={{fontSize:13,fontWeight:700,color:'#f43f5e',minWidth:70}}>Address</span>
+            <span style={{fontSize:14,color:'#4b5563'}}>{BRAND.address}</span>
+          </div>
+          <div style={{display:'flex',gap:16,marginBottom:12}}>
+            <span style={{fontSize:13,fontWeight:700,color:'#f43f5e',minWidth:70}}>Phone</span>
+            <span style={{fontSize:14,color:'#4b5563'}}>{BRAND.phone}</span>
+          </div>
+          <div style={{display:'flex',gap:16,marginBottom:24}}>
+            <span style={{fontSize:13,fontWeight:600,color:'#9ca3af',minWidth:70}}>Timezone</span>
+            <span style={{fontSize:14,color:'#fb7185'}}>{BRAND.timezone}</span>
+          </div>
+          <div style={{borderRadius:12,overflow:'hidden',height:180,background:'#f3f4f6',display:'flex',alignItems:'center',justifyContent:'center',border:'1px solid #e5e7eb'}}>
+            <div style={{textAlign:'center',color:'#9ca3af'}}>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} style={{margin:'0 auto 8px'}}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+              <p style={{fontSize:13}}>Interactive Map</p>
+              <p style={{fontSize:11}}>1450 Ocean Drive, Miami</p>
+            </div>
+          </div>
+        </div>
+        <div style={{background:'#fff',borderRadius:16,padding:32,boxShadow:'0 1px 3px rgba(0,0,0,0.05)',border:'1px solid #f3f4f6'}}>
+          <h3 style={{fontSize:24,fontWeight:900,color:'#111',marginBottom:24}}>Business Hours</h3>
+          {HOURS.map(h=>(
+            <div key={h.day} style={{display:'flex',justifyContent:'space-between',padding:'12px 0',borderBottom:'1px solid #f9fafb'}}>
+              <span style={{color:'#374151',fontWeight:500}}>{h.day}</span>
+              <span style={{color:'#111',fontWeight:700}}>{h.time}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function HeroCarousel({onNavigateBooking}){
+  const [cur,setCur]=useState(0);
+  useEffect(()=>{const id=setInterval(()=>setCur(p=>(p+1)%HERO_SLIDES.length),5000);return()=>clearInterval(id);},[]);
+  const s=HERO_SLIDES[cur];
+  return (
+    <section style={{padding:'16px 24px',maxWidth:1280,margin:'0 auto'}}>
+      <div style={{background:'linear-gradient(135deg,#fce7f3,#fdf2f8,#ffe4e6)',borderRadius:24,overflow:'hidden',boxShadow:'0 10px 25px rgba(0,0,0,0.08)',minHeight:400,position:'relative'}}>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',alignItems:'center',gap:32,padding:'48px 64px'}} className="hero-grid">
+          <div style={{zIndex:1}}>
+            <div style={{display:'flex',gap:4,marginBottom:16}}>
+              <span style={{width:32,height:6,background:'#f43f5e',borderRadius:9999}}/>
+              <span style={{width:8,height:6,background:'#fb7185',borderRadius:9999}}/>
+            </div>
+            <h2 style={{fontSize:48,fontWeight:900,color:'#fda4af',marginBottom:16,lineHeight:1.1,transition:'all 0.5s'}}>{s.title.toLowerCase()}</h2>
+            <p style={{color:'rgba(253,164,175,0.8)',fontSize:16,marginBottom:32,maxWidth:400,lineHeight:1.6}}>{s.desc}</p>
+            <a href="#" onClick={(e)=>{e.preventDefault();onNavigateBooking();}} style={{display:'inline-flex',alignItems:'center',padding:'16px 32px',borderRadius:9999,background:'linear-gradient(135deg,#f43f5e,#db2777)',color:'#fff',fontWeight:700,fontSize:16,textDecoration:'none',boxShadow:'0 15px 30px rgba(244,63,94,0.3)',transition:'all 0.3s'}}>Book Now</a>
+          </div>
+          <div style={{display:'flex',justifyContent:'center'}}>
+            <div style={{width:'100%',maxWidth:400,aspectRatio:'4/3',borderRadius:16,overflow:'hidden',boxShadow:'0 25px 50px rgba(0,0,0,0.15)',border:'4px solid rgba(255,255,255,0.5)'}}>
+              <img src={s.img} alt={s.title} style={{width:'100%',height:'100%',objectFit:'cover',transition:'all 0.7s'}}/>
+            </div>
+          </div>
+        </div>
+        <div style={{position:'absolute',bottom:24,left:48,display:'flex',gap:8}}>
+          {HERO_SLIDES.map((_,i)=>(
+            <button key={i} onClick={()=>setCur(i)} style={{height:6,borderRadius:9999,border:'none',cursor:'pointer',transition:'all 0.3s',width:i===cur?32:12,background:i===cur?'#f43f5e':'#fda4af'}}/>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ServiceCard({s,onNavigateBooking}){
+  return (
+    <div style={{background:'#fff',borderRadius:16,overflow:'hidden',boxShadow:'0 1px 3px rgba(0,0,0,0.05)',border:'1px solid #f3f4f6',display:'flex',flexDirection:'column',transition:'all 0.3s',cursor:'pointer'}}
+      onMouseOver={e=>{e.currentTarget.style.boxShadow='0 20px 40px rgba(0,0,0,0.1)';e.currentTarget.style.transform='translateY(-4px)';}}
+      onMouseOut={e=>{e.currentTarget.style.boxShadow='0 1px 3px rgba(0,0,0,0.05)';e.currentTarget.style.transform='translateY(0)';}}>
+      <div style={{position:'relative',height:208,overflow:'hidden'}}>
+        <img src={s.img} alt={s.title} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
+        <div style={{position:'absolute',bottom:12,right:12,background:'#fff',borderRadius:9999,padding:'6px 12px',display:'flex',alignItems:'center',gap:6,boxShadow:'0 4px 6px rgba(0,0,0,0.1)'}}>
+          <span style={{width:8,height:8,background:'#f43f5e',borderRadius:'50%',display:'inline-block'}}/>
+          <span style={{fontSize:14,fontWeight:700,color:'#111'}}>${s.price}</span>
+        </div>
+      </div>
+      <div style={{padding:20,flex:1,display:'flex',flexDirection:'column'}}>
+        <h4 style={{fontSize:18,fontWeight:700,color:'#111',marginBottom:8}}>{s.title}</h4>
+        <span style={{display:'inline-flex',alignItems:'center',gap:6,background:'#fff1f2',borderRadius:9999,padding:'4px 12px',width:'fit-content',marginBottom:12}}>
+          <span style={{width:6,height:6,background:'#f43f5e',borderRadius:'50%',display:'inline-block'}}/>
+          <span style={{fontSize:12,fontWeight:500,color:'#e11d48'}}>{s.duration}</span>
+        </span>
+        <p className="line-clamp-2" style={{color:'#6b7280',fontSize:14,lineHeight:1.6,marginBottom:12,flex:1}}>{s.desc}</p>
+        <span style={{display:'inline-block',fontSize:12,color:'#6b7280',border:'1px solid #e5e7eb',borderRadius:9999,padding:'4px 12px',width:'fit-content',marginBottom:16}}>{s.tag}</span>
+        <a href="#" onClick={(e)=>{e.preventDefault();onNavigateBooking();}} style={{display:'flex',alignItems:'center',color:'#f43f5e',fontWeight:700,fontSize:14,textDecoration:'none',marginTop:'auto'}}>
+          Book Now
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} style={{marginLeft:4}}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  );
+}
+
+function FeaturedServicesSection({onNavigateBooking}){
+  return (
+    <section id="services" style={{padding:'64px 0',background:'linear-gradient(180deg,rgba(255,241,242,0.5),#fff)'}}>
+      <div style={{maxWidth:1280,margin:'0 auto',padding:'0 24px'}}>
+        <div style={{marginBottom:48}}>
+          <h2 style={{fontSize:42,fontWeight:900,color:'#e11d48',marginBottom:12}}>Featured Services</h2>
+          <p style={{color:'#6b7280',fontSize:18}}>Popular picks ready to book</p>
+        </div>
+        {HOMEPAGE_CATEGORIES.map(cat=>(
+          <div key={cat.name} style={{marginBottom:48}}>
+            <div style={{display:'flex',alignItems:'center',gap:16,marginBottom:32}}>
+              <div style={{flex:1,height:1,background:'linear-gradient(90deg,transparent,#fecdd3,transparent)'}}/>
+              <h3 style={{fontSize:20,fontWeight:700,color:'#e11d48'}}>{cat.name}</h3>
+              <div style={{flex:1,height:1,background:'linear-gradient(90deg,transparent,#fecdd3,transparent)'}}/>
+            </div>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(300px,1fr))',gap:24}}>
+              {cat.services.map(s=><ServiceCard key={s.id} s={s} onNavigateBooking={onNavigateBooking}/>)}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function AboutSection(){
+  return (
+    <section id="gallery" style={{padding:'80px 24px',maxWidth:1280,margin:'0 auto'}}>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(320px,1fr))',gap:48,alignItems:'center'}}>
+        <div>
+          <h2 style={{fontSize:42,fontWeight:900,color:'#111',marginBottom:32}}>About Our Studio</h2>
+          <p style={{color:'#4b5563',lineHeight:1.8,marginBottom:24,fontSize:18}}>Floor-to-ceiling natural light fills our therapy rooms. Immersive aromatherapy spaces blend with soothing melodies, creating a holistic body-mind healing experience unlike any other.</p>
+          <p style={{color:'#4b5563',lineHeight:1.8,fontSize:18}}>We specialize in customized massage and aromatherapy treatments, maintaining professional and attentive care from the moment you walk in until you leave — helping you release stress and restore balance.</p>
+        </div>
+        <div style={{borderRadius:16,overflow:'hidden',boxShadow:'0 25px 50px rgba(0,0,0,0.15)'}}>
+          <img src="https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?w=600&h=500&fit=crop" alt="Spa" style={{width:'100%',height:380,objectFit:'cover'}}/>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ReviewsSection(){
+  return (
+    <section style={{padding:'80px 0',background:'linear-gradient(180deg,#fff,rgba(249,250,251,0.5),#fff)'}}>
+      <div style={{maxWidth:1280,margin:'0 auto',padding:'0 24px'}}>
+        <div style={{textAlign:'center',marginBottom:48}}>
+          <h2 style={{fontSize:42,fontWeight:900,color:'#e11d48',marginBottom:12}}>Client Reviews</h2>
+          <p style={{color:'#6b7280',fontSize:18}}>What our guests are saying</p>
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(300px,1fr))',gap:24}}>
+          {REVIEWS.map((r,i)=>(
+            <div key={i} style={{background:'#fff',borderRadius:16,padding:24,boxShadow:'0 1px 3px rgba(0,0,0,0.05)',border:'1px solid #f3f4f6',transition:'box-shadow 0.2s'}}
+              onMouseOver={e=>e.currentTarget.style.boxShadow='0 10px 25px rgba(0,0,0,0.08)'}
+              onMouseOut={e=>e.currentTarget.style.boxShadow='0 1px 3px rgba(0,0,0,0.05)'}>
+              <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:16}}>
+                <div style={{width:48,height:48,background:r.color,borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,fontSize:18,color:'#fff'}}>{r.name[0]}</div>
+                <div>
+                  <h4 style={{fontWeight:700,color:'#111',fontSize:14}}>{r.name}</h4>
+                  <div style={{display:'flex',alignItems:'center',gap:2}}>
+                    {[...Array(5)].map((_,j)=><StarIcon key={j} filled={j<r.rating}/>)}
+                    <span style={{marginLeft:4,fontSize:13,color:'#6b7280',fontWeight:500}}>{r.rating}.0</span>
+                  </div>
+                </div>
+              </div>
+              <p style={{color:'#4b5563',fontSize:14,lineHeight:1.6,fontStyle:'italic'}}>"{r.text}"</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function GiftCardsSection(){
+  return (
+    <section id="gift-cards" style={{padding:'80px 0',background:'linear-gradient(180deg,rgba(255,241,242,0.5),#fff)'}}>
+      <div style={{maxWidth:1280,margin:'0 auto',padding:'0 24px'}}>
+        <div style={{marginBottom:48}}>
+          <h2 style={{fontSize:42,fontWeight:900,color:'#e11d48',marginBottom:12}}>Gift Cards</h2>
+          <p style={{color:'#6b7280',fontSize:18}}>The perfect gift for someone special</p>
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(260px,1fr))',gap:24}}>
+          {GIFT_CARDS.map(c=>(
+            <div key={c.id} style={{background:c.gradient,borderRadius:16,padding:24,minHeight:180,display:'flex',flexDirection:'column',justifyContent:'space-between',color:'#fff',cursor:'pointer',boxShadow:'0 10px 25px rgba(0,0,0,0.15)',transition:'all 0.3s'}}
+              onMouseOver={e=>{e.currentTarget.style.boxShadow='0 25px 50px rgba(0,0,0,0.25)';e.currentTarget.style.transform='translateY(-4px)';}}
+              onMouseOut={e=>{e.currentTarget.style.boxShadow='0 10px 25px rgba(0,0,0,0.15)';e.currentTarget.style.transform='translateY(0)';}}>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+                <span style={{fontSize:11,fontWeight:500,background:'rgba(255,255,255,0.2)',borderRadius:9999,padding:'2px 8px'}}>{c.type}</span>
+                <span style={{fontSize:11,fontWeight:700,opacity:0.8}}>{BRAND.name.toLowerCase()}</span>
+              </div>
+              <div style={{marginTop:'auto'}}>
+                {c.includes&&<div style={{fontSize:12,opacity:0.9,marginBottom:8}}>{c.includes.map((it,j)=><div key={j}>{it}</div>)}</div>}
+                <div style={{display:'flex',alignItems:'flex-end',justifyContent:'space-between'}}>
+                  <div>
+                    <span style={{fontSize:28,fontWeight:900}}>${c.price}.00</span>
+                    {c.validity&&<div style={{fontSize:11,marginTop:4,opacity:0.8}}>{c.validity}</div>}
+                  </div>
+                  <span style={{fontSize:13,opacity:0.7}}>${c.orig}.00</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function BookingCTASection({onNavigateBooking}){
+  return (
+    <section id="bookings" style={{padding:'80px 24px'}}>
+      <div style={{maxWidth:720,margin:'0 auto',textAlign:'center'}}>
+        <h2 style={{fontSize:42,fontWeight:900,color:'#111',marginBottom:16}}>Ready to Relax?</h2>
+        <p style={{color:'#6b7280',fontSize:18,marginBottom:32}}>Select a service and choose your preferred date and time. We'll take care of the rest.</p>
+        <a href="#" onClick={(e)=>{e.preventDefault();onNavigateBooking();}} style={{display:'inline-flex',alignItems:'center',padding:'16px 40px',borderRadius:9999,background:'linear-gradient(135deg,#f43f5e,#db2777)',color:'#fff',fontWeight:800,fontSize:18,textDecoration:'none',boxShadow:'0 15px 30px rgba(244,63,94,0.3)',transition:'all 0.3s'}}>Book Your Appointment</a>
+      </div>
+    </section>
+  );
+}
+
+function Footer(){
+  return (
+    <footer style={{background:'linear-gradient(135deg,#f43f5e,#ec4899,#fb7185)',color:'#fff'}}>
+      <div style={{maxWidth:1280,margin:'0 auto',padding:'48px 24px'}}>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(320px,1fr))',gap:48}}>
+          <div>
+            <h3 style={{fontSize:24,fontWeight:900,marginBottom:24}}>{BRAND.name.toLowerCase()}</h3>
+            <div style={{fontSize:14,lineHeight:2}}>
+              <p><strong>Phone:</strong> {BRAND.phone}</p>
+              <p><strong>Address:</strong> {BRAND.address}</p>
+              <p style={{opacity:0.7}}>Timezone: {BRAND.timezone}</p>
+            </div>
+            <div style={{marginTop:24,borderRadius:12,background:'rgba(255,255,255,0.1)',height:160,display:'flex',alignItems:'center',justifyContent:'center',color:'rgba(255,255,255,0.5)',fontSize:14}}>Interactive Map Placeholder</div>
+          </div>
+          <div style={{background:'rgba(255,255,255,0.1)',borderRadius:16,padding:24}}>
+            <h4 style={{fontSize:12,fontWeight:700,letterSpacing:'0.2em',textTransform:'uppercase',marginBottom:24}}>Business Hours</h4>
+            {HOURS.map(h=>(
+              <div key={h.day} style={{display:'flex',justifyContent:'space-between',fontSize:14,padding:'8px 0'}}>
+                <span style={{fontWeight:500}}>{h.day}</span>
+                <span style={{fontWeight:700}}>{h.time}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div style={{borderTop:'1px solid rgba(255,255,255,0.2)'}}>
+        <div style={{maxWidth:1280,margin:'0 auto',padding:'16px 24px',display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',fontSize:12,color:'rgba(255,255,255,0.7)'}}>
+          <span>&copy; 2026 {BRAND.name}. All Rights Reserved.</span>
+          <div style={{display:'flex',gap:16}}>
+            <a href="#" style={{color:'rgba(255,255,255,0.7)',textDecoration:'none'}}>Privacy Policy</a>
+            <span>&middot;</span>
+            <a href="#" style={{color:'rgba(255,255,255,0.7)',textDecoration:'none'}}>Terms</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+// =============================================
+// HOMEPAGE
+// =============================================
+function HomePage({onNavigateBooking}){
+  return (
+    <div style={{minHeight:'100vh',background:'#fafafa'}}>
+      <Navbar onNavigateBooking={onNavigateBooking}/>
+      <AnnouncementBar/>
+      <ShopInfoSection/>
+      <HeroCarousel onNavigateBooking={onNavigateBooking}/>
+      <FeaturedServicesSection onNavigateBooking={onNavigateBooking}/>
+      <AboutSection/>
+      <ReviewsSection/>
+      <GiftCardsSection/>
+      <BookingCTASection onNavigateBooking={onNavigateBooking}/>
+      <Footer/>
+    </div>
+  );
+}
+
+// =============================================
+// BOOKING FLOW COMPONENTS
+// =============================================
+function Stepper({current,completed}){
+  return (
+    <div style={{display:'flex',alignItems:'flex-start',justifyContent:'center',gap:0,margin:'24px 0',flexWrap:'wrap'}}>
+      {STEP_LABELS.map((label,i)=>{
+        const done=completed.includes(i);
+        const active=i===current;
+        const future=!done&&!active;
+        return (
+          <React.Fragment key={i}>
+            <div style={{display:'flex',flexDirection:'column',alignItems:'center',width:100}}>
+              <div style={{width:40,height:40,borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',
+                background:done?'#e11d48':active?'#e11d48':'#fff',
+                border:future?'2px solid #d1d5db':'2px solid #e11d48',
+                color:done||active?'#fff':'#9ca3af',fontSize:14,fontWeight:700}}>
+                {done?<CheckIcon/>:i+1}
+              </div>
+              <span style={{fontSize:11,fontWeight:600,marginTop:6,textAlign:'center',lineHeight:1.3,
+                color:done||active?'#e11d48':'#9ca3af'}}>{label}</span>
+            </div>
+            {i<STEP_LABELS.length-1&&(
+              <div style={{width:40,height:2,marginTop:19,background:done?'#e11d48':'#e5e7eb',flexShrink:0}}/>
+            )}
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+}
+
+function StepNav({onPrev,onNext,nextLabel="Next",nextDisabled=false,showPrev=true}){
+  return (
+    <div style={{display:'flex',justifyContent:'space-between',margin:'24px 0'}}>
+      {showPrev?(
+        <button onClick={onPrev} style={{padding:'10px 24px',borderRadius:9999,border:'1px solid #d1d5db',background:'#fff',color:'#374151',fontWeight:600,fontSize:14,cursor:'pointer'}}>Previous</button>
+      ):<div/>}
+      <button onClick={onNext} disabled={nextDisabled}
+        style={{padding:'10px 24px',borderRadius:9999,border:'none',fontWeight:600,fontSize:14,cursor:nextDisabled?'default':'pointer',
+          background:nextDisabled?'#e5e7eb':'#e11d48',color:nextDisabled?'#9ca3af':'#fff',
+          boxShadow:nextDisabled?'none':'0 4px 12px rgba(225,29,72,0.3)'}}>
+        {nextLabel}
+      </button>
+    </div>
+  );
+}
+
+function Step1({selectedIds,onToggle}){
+  return (
+    <div>
+      <h2 style={{fontSize:24,fontWeight:800,color:'#e11d48',marginBottom:4}}>Select Service</h2>
+      <p style={{color:'#6b7280',fontSize:14,marginBottom:16}}>Select one or more services. Tap to select or deselect.</p>
+      {selectedIds.length===0&&(
+        <div style={{background:'#fff1f2',border:'1px solid #fecdd3',borderRadius:12,padding:16,textAlign:'center',color:'#6b7280',fontSize:14,marginBottom:20}}>
+          No services selected. Please select at least one service from the list below.
+        </div>
+      )}
+      {SERVICE_CATEGORIES.map(cat=>(
+        <div key={cat.name} style={{marginBottom:24}}>
+          <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:16}}>
+            <div style={{flex:1,height:1,background:'#e5e7eb'}}/>
+            <span style={{fontSize:15,fontWeight:700,color:'#374151',whiteSpace:'nowrap'}}>{cat.name}</span>
+            <div style={{flex:1,height:1,background:'#e5e7eb'}}/>
+          </div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:12}}>
+            {cat.services.map(s=>{
+              const sel=selectedIds.includes(s.id);
+              return (
+                <div key={s.id} onClick={()=>onToggle(s.id)}
+                  style={{background:'#fff',borderRadius:12,padding:20,cursor:'pointer',transition:'all 0.2s',
+                    border:sel?'2px solid #e11d48':'1px solid #e5e7eb',
+                    boxShadow:sel?'0 0 0 2px rgba(225,29,72,0.1)':'none'}}>
+                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:8}}>
+                    <span style={{fontWeight:700,fontSize:15,color:'#111'}}>{s.title}</span>
+                    <span style={{fontWeight:800,fontSize:16,color:'#e11d48'}}>${s.price}</span>
+                  </div>
+                  {s.desc&&<p className="line-clamp-2" style={{color:'#6b7280',fontSize:13,lineHeight:1.5,marginBottom:10}}>{s.desc}</p>}
+                  {s.tag&&<span style={{display:'inline-block',fontSize:11,fontWeight:600,color:'#e11d48',background:'#fff1f2',borderRadius:9999,padding:'3px 10px',marginBottom:8}}>{s.tag}</span>}
+                  <div style={{display:'flex',alignItems:'center',gap:4,color:'#9ca3af',fontSize:13}}>
+                    <ClockIcon/> {s.duration}min
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Step2({selections,onSelectOption}){
+  return (
+    <div>
+      <h2 style={{fontSize:24,fontWeight:800,color:'#e11d48',marginBottom:4}}>Customize Service</h2>
+      <p style={{color:'#6b7280',fontSize:14,marginBottom:20}}>Select Option</p>
+      {selections.map((sel,idx)=>{
+        const svc=SERVICE_CATEGORIES.flatMap(c=>c.services).find(s=>s.id===sel.serviceId);
+        if(!svc)return null;
+        return (
+          <div key={idx} style={{border:'1px solid #e5e7eb',borderRadius:12,padding:20,marginBottom:16,background:'#fff'}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:4}}>
+              <div style={{display:'flex',alignItems:'center',gap:8}}>
+                <span style={{fontSize:12,fontWeight:600,color:'#e11d48',background:'#fff1f2',borderRadius:9999,padding:'2px 10px'}}>Person 1</span>
+                <span style={{fontWeight:700,fontSize:15}}>{svc.title}</span>
+              </div>
+            </div>
+            <p style={{fontSize:13,color:'#6b7280',marginBottom:12}}>Duration {svc.duration} min · ${svc.price}</p>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(220px,1fr))',gap:10}}>
+              {svc.options.map(opt=>{
+                const chosen=sel.optionId===opt.id;
+                return (
+                  <div key={opt.id} onClick={()=>onSelectOption(idx,opt.id,opt.price,opt.duration)}
+                    style={{border:chosen?'2px solid #e11d48':'1px solid #e5e7eb',borderRadius:10,padding:14,cursor:'pointer',background:chosen?'#fff9fa':'#fff',transition:'all 0.2s'}}>
+                    <div style={{fontWeight:600,fontSize:14,marginBottom:4}}>{opt.name}</div>
+                    <div style={{fontSize:13,color:'#6b7280'}}>
+                      ${opt.price} · {opt.duration}min
+                      {opt.extra&&<span> (base ${svc.price} + ${opt.extra})</span>}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Step3({selections,onSelectTherapist}){
+  return (
+    <div>
+      <h2 style={{fontSize:24,fontWeight:800,color:'#e11d48',marginBottom:4}}>Assign Therapists</h2>
+      <p style={{color:'#6b7280',fontSize:14,marginBottom:4}}>Assign a specific Therapist or choose 'Any Available Therapist'.</p>
+      <p style={{color:'#9ca3af',fontSize:13,marginBottom:20}}>
+        {selections.filter(s=>s.therapistId).length}/{selections.length} completed
+      </p>
+      {selections.map((sel,idx)=>{
+        const svc=SERVICE_CATEGORIES.flatMap(c=>c.services).find(s=>s.id===sel.serviceId);
+        if(!svc)return null;
+        return (
+          <div key={idx} style={{border:'1px solid #e5e7eb',borderRadius:12,padding:20,marginBottom:16,background:'#fff'}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:4}}>
+              <div style={{display:'flex',alignItems:'center',gap:8}}>
+                <span style={{fontSize:12,fontWeight:600,color:'#e11d48',background:'#fff1f2',borderRadius:9999,padding:'2px 10px'}}>Person 1</span>
+                <span style={{fontWeight:700,fontSize:15}}>{svc.title}</span>
+              </div>
+            </div>
+            <p style={{fontSize:13,color:'#6b7280',marginBottom:12}}>Duration {sel.duration||svc.duration} min · ${sel.price||svc.price}</p>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(220px,1fr))',gap:10}}>
+              {THERAPISTS.map(t=>{
+                const chosen=sel.therapistId===t.id;
+                return (
+                  <div key={t.id} onClick={()=>onSelectTherapist(idx,t.id)}
+                    style={{border:chosen?'2px solid #e11d48':'1px solid #e5e7eb',borderRadius:10,padding:14,cursor:'pointer',background:chosen?'#fff9fa':'#fff',transition:'all 0.2s'}}>
+                    <div style={{display:'flex',alignItems:'center',gap:8}}>
+                      {t.isAny&&<ShuffleIcon/>}
+                      {chosen&&<span style={{width:18,height:18,borderRadius:4,background:'#e11d48',display:'inline-flex',alignItems:'center',justifyContent:'center'}}><CheckIcon/></span>}
+                      <div>
+                        <span style={{fontWeight:600,fontSize:14,color:chosen?'#e11d48':'#111'}}>{t.name}</span>
+                        {t.role&&<span style={{fontSize:12,color:'#6b7280',marginLeft:6}}>{t.role}</span>}
+                      </div>
+                    </div>
+                    {t.skills.length>0&&(
+                      <div style={{display:'flex',gap:6,marginTop:8,flexWrap:'wrap'}}>
+                        {t.skills.map(sk=><span key={sk} style={{fontSize:11,color:'#e11d48',border:'1px solid #fecdd3',borderRadius:9999,padding:'2px 8px'}}>{sk}</span>)}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Step4({selections,totalPrice,totalDuration}){
+  return (
+    <div>
+      <h2 style={{fontSize:24,fontWeight:800,color:'#e11d48',marginBottom:4}}>Review Services</h2>
+      <p style={{color:'#6b7280',fontSize:14,marginBottom:20}}>Each service below will create a separate appointment at the same time.</p>
+      <div style={{border:'1px solid #e5e7eb',borderRadius:12,padding:20,background:'#fff',marginBottom:16}}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+          <span style={{fontSize:12,fontWeight:600,color:'#e11d48',background:'#fff1f2',borderRadius:9999,padding:'2px 10px'}}>Person 1</span>
+          <span style={{fontWeight:700,color:'#e11d48'}}>${totalPrice} <span style={{fontWeight:400,color:'#6b7280',fontSize:13}}>{totalDuration}min</span></span>
+        </div>
+        {selections.map((sel,idx)=>{
+          const svc=SERVICE_CATEGORIES.flatMap(c=>c.services).find(s=>s.id===sel.serviceId);
+          const opt=svc?.options.find(o=>o.id===sel.optionId);
+          const therapist=THERAPISTS.find(t=>t.id===sel.therapistId);
+          return (
+            <div key={idx} style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',padding:'12px 0',borderTop:idx>0?'1px solid #f3f4f6':'none'}}>
+              <div>
+                <div style={{fontWeight:600,fontSize:14}}>{svc?.title}</div>
+                <div style={{fontSize:12,color:'#6b7280',marginTop:2}}>
+                  {sel.duration||svc?.duration}min · {therapist?.name||'Any Available'}{opt?.name!=='Base Only'?` · ${opt?.name}`:''}
+                </div>
+              </div>
+              <div style={{display:'flex',alignItems:'center',gap:8}}>
+                <span style={{fontWeight:700,color:'#e11d48',fontSize:14}}>${sel.price||svc?.price}</span>
+                <span style={{cursor:'pointer',color:'#d1d5db'}}><XIcon/></span>
+              </div>
+            </div>
+          );
+        })}
+        <div style={{borderTop:'1px dashed #e5e7eb',marginTop:12,paddingTop:12,textAlign:'center',color:'#e11d48',fontWeight:600,fontSize:14,cursor:'pointer'}}>
+          + Add Another Service
+        </div>
+      </div>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',background:'#fff',border:'1px solid #e5e7eb',borderRadius:12,padding:'14px 20px',marginBottom:16}}>
+        <span style={{fontWeight:700,fontSize:15}}>Total</span>
+        <span><span style={{fontWeight:800,color:'#e11d48',fontSize:18}}>${totalPrice}</span> <span style={{color:'#6b7280',fontSize:13}}>{Math.floor(totalDuration/60)>0?Math.floor(totalDuration/60)+'h ':''}{totalDuration%60>0?totalDuration%60+'min':''}</span></span>
+      </div>
+    </div>
+  );
+}
+
+function Step5({selectedDate,setSelectedDate,selectedTime,setSelectedTime,totalPrice,totalDuration,selCount}){
+  const today=new Date();
+  const dates=Array.from({length:7},(_,i)=>{const d=new Date(today);d.setDate(today.getDate()+i);return d;});
+  const days=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+  const closedDay=1;
+  const times=[];
+  for(let h=10;h<21;h++)for(let m=0;m<60;m+=30){
+    if(h===20&&m===30)continue;
+    const hr=h>12?h-12:h;const ampm=h>=12?'PM':'AM';
+    times.push({label:`${hr}:${m===0?'00':'30'} ${ampm}`,value:`${h}:${m===0?'00':'30'}`,disabled:h>=19});
+  }
+  return (
+    <div>
+      <h2 style={{fontSize:24,fontWeight:800,color:'#e11d48',marginBottom:4}}>Select Date & Time</h2>
+      <p style={{color:'#6b7280',fontSize:14,marginBottom:16}}>All times are displayed in {BRAND.timezone} timezone.</p>
+      <div style={{background:'#fff1f2',borderRadius:10,padding:'10px 16px',marginBottom:20,color:'#e11d48',fontSize:14,fontWeight:500}}>
+        {selCount} service{selCount>1?'s':''} · {Math.floor(totalDuration/60)>0?Math.floor(totalDuration/60)+'h ':''}{totalDuration%60>0?totalDuration%60+'min':''} · ${totalPrice}
+      </div>
+      <h3 style={{fontWeight:700,fontSize:14,marginBottom:10}}>Select Date</h3>
+      <div style={{display:'flex',gap:8,marginBottom:24,overflowX:'auto',paddingBottom:4}}>
+        {dates.map((d,i)=>{
+          const dateStr=`${d.getMonth()+1}/${d.getDate()}`;
+          const dayName=days[d.getDay()];
+          const isToday=i===0;
+          const isClosed=d.getDay()===closedDay;
+          const isSelected=selectedDate===dateStr;
+          return (
+            <div key={i} onClick={()=>!isClosed&&setSelectedDate(dateStr)}
+              style={{minWidth:80,padding:'12px 8px',borderRadius:12,textAlign:'center',cursor:isClosed?'default':'pointer',flexShrink:0,transition:'all 0.2s',
+                background:isSelected?'#e11d48':'#fff',
+                border:isSelected?'2px solid #e11d48':'1px solid #e5e7eb',
+                opacity:isClosed?0.4:1}}>
+              <div style={{fontWeight:700,fontSize:16,color:isSelected?'#fff':'#111'}}>{dateStr}</div>
+              <div style={{fontSize:12,color:isSelected?'#fecdd3':'#6b7280',marginTop:2}}>{dayName}</div>
+              {isToday&&<div style={{fontSize:11,fontWeight:600,color:isSelected?'#fff':'#e11d48',marginTop:2}}>Today</div>}
+              {isClosed&&<div style={{fontSize:11,fontWeight:600,color:'#9ca3af',marginTop:2}}>Closed</div>}
+            </div>
+          );
+        })}
+      </div>
+      <h3 style={{fontWeight:700,fontSize:14,marginBottom:10}}>Select Time</h3>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(110px,1fr))',gap:8}}>
+        {times.map(t=>{
+          const isSel=selectedTime===t.value;
+          return (
+            <div key={t.value} onClick={()=>!t.disabled&&setSelectedTime(t.value)}
+              style={{padding:'10px 4px',borderRadius:10,textAlign:'center',fontSize:14,fontWeight:500,cursor:t.disabled?'default':'pointer',transition:'all 0.15s',
+                background:isSel?'#e11d48':t.disabled?'#fff1f2':'#fff',
+                color:isSel?'#fff':t.disabled?'#fca5a5':'#374151',
+                border:isSel?'2px solid #e11d48':'1px solid '+(t.disabled?'#fecdd3':'#e5e7eb'),
+                textDecoration:t.disabled?'line-through':'none',opacity:t.disabled?0.5:1}}>
+              {t.label}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Step6({selections,totalPrice,totalDuration,selectedDate,selectedTime}){
+  const [name,setName]=useState('');
+  const [phone,setPhone]=useState('');
+  const [email,setEmail]=useState('');
+  const [notes,setNotes]=useState('');
+  const [codeSent,setCodeSent]=useState(false);
+  const [code,setCode]=useState('');
+  const [areaTab,setAreaTab]=useState('focus');
+  const bodyParts=['Head','Neck','Shoulders','Upper Back','Lower Back','Arms','Hands','Legs','Feet'];
+  const [focusAreas,setFocusAreas]=useState([]);
+  const [avoidAreas,setAvoidAreas]=useState([]);
+  const toggleArea=(part)=>{
+    if(areaTab==='focus')setFocusAreas(prev=>prev.includes(part)?prev.filter(p=>p!==part):[...prev,part]);
+    else setAvoidAreas(prev=>prev.includes(part)?prev.filter(p=>p!==part):[...prev,part]);
+  };
+  const currentAreas=areaTab==='focus'?focusAreas:avoidAreas;
+  const hr=parseInt(selectedTime?.split(':')[0]||12);
+  const min=selectedTime?.split(':')[1]||'00';
+  const ampm=hr>=12?'PM':'AM';
+  const displayHr=hr>12?hr-12:hr;
+
+  return (
+    <div>
+      <h2 style={{fontSize:24,fontWeight:800,color:'#e11d48',marginBottom:16}}>Confirm Booking</h2>
+      <div style={{border:'1px solid #fecdd3',borderRadius:12,padding:20,background:'#fff9fa',marginBottom:24}}>
+        <div style={{fontSize:13,fontWeight:700,color:'#e11d48',marginBottom:12}}>Service Items</div>
+        <div style={{display:'flex',justifyContent:'space-between',marginBottom:12}}>
+          <span style={{fontSize:12,fontWeight:600,color:'#e11d48',background:'#fff1f2',borderRadius:9999,padding:'2px 10px'}}>Person 1</span>
+          <span style={{fontWeight:700,fontSize:14}}>${totalPrice} · {totalDuration}min</span>
+        </div>
+        {selections.map((sel,idx)=>{
+          const svc=SERVICE_CATEGORIES.flatMap(c=>c.services).find(s=>s.id===sel.serviceId);
+          const opt=svc?.options.find(o=>o.id===sel.optionId);
+          const therapist=THERAPISTS.find(t=>t.id===sel.therapistId);
+          return (
+            <div key={idx} style={{padding:'8px 0 8px 12px',borderLeft:'3px solid #fecdd3',marginBottom:8}}>
+              <div style={{fontWeight:600,fontSize:14}}>{svc?.title}</div>
+              <div style={{fontSize:12,color:'#6b7280'}}>{opt?.name!=='Base Only'?opt?.name+' · ':''} ${sel.price||svc?.price} · {sel.duration||svc?.duration}min · {therapist?.name||'Any'}</div>
+            </div>
+          );
+        })}
+        <div style={{borderTop:'1px solid #fecdd3',marginTop:12,paddingTop:12,fontSize:13,color:'#6b7280'}}>
+          <div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
+            <span>Booking Time</span>
+            <span style={{fontWeight:600,color:'#111'}}>2026-{selectedDate?.replace('/','-')} {displayHr}:{min} {ampm} ({BRAND.timezone})</span>
+          </div>
+          <div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
+            <span>Estimated Duration</span>
+            <span style={{fontWeight:600,color:'#111'}}>{Math.floor(totalDuration/60)>0?Math.floor(totalDuration/60)+'h ':''}{totalDuration%60>0?totalDuration%60+'min':''}</span>
+          </div>
+          <div style={{display:'flex',justifyContent:'space-between'}}>
+            <span style={{fontWeight:700}}>Total Cost</span>
+            <span style={{fontWeight:800,color:'#e11d48',fontSize:16}}>${totalPrice}</span>
+          </div>
+        </div>
+      </div>
+      <div style={{display:'flex',flexDirection:'column',gap:16}}>
+        <div>
+          <label style={{fontSize:14,fontWeight:600,display:'block',marginBottom:6}}>Your Name <span style={{color:'#e11d48'}}>*</span></label>
+          <input value={name} onChange={e=>setName(e.target.value)} placeholder="e.g., John Smith"
+            style={{width:'100%',padding:'12px 16px',borderRadius:10,border:'1px solid #e5e7eb',fontSize:14,outline:'none'}}/>
+        </div>
+        <div>
+          <label style={{fontSize:14,fontWeight:600,display:'block',marginBottom:6}}>Phone Number <span style={{color:'#e11d48'}}>*</span> <span style={{fontWeight:400,color:'#9ca3af',fontSize:12}}>(verification required)</span></label>
+          <div style={{display:'flex',gap:8}}>
+            <input value={phone} onChange={e=>setPhone(e.target.value)} placeholder="e.g., +1 234-567-8900"
+              style={{flex:1,padding:'12px 16px',borderRadius:10,border:'1px solid #e5e7eb',fontSize:14,outline:'none'}}/>
+            <button onClick={()=>setCodeSent(true)}
+              style={{padding:'12px 20px',borderRadius:10,border:'none',background:'#e11d48',color:'#fff',fontWeight:600,fontSize:14,cursor:'pointer',whiteSpace:'nowrap',boxShadow:'0 2px 8px rgba(225,29,72,0.3)'}}>
+              Send Code
+            </button>
+          </div>
+          {codeSent&&(
+            <input value={code} onChange={e=>setCode(e.target.value)} placeholder="Enter verification code"
+              style={{width:'100%',padding:'12px 16px',borderRadius:10,border:'1px solid #e5e7eb',fontSize:14,outline:'none',marginTop:8}}/>
+          )}
+        </div>
+        <div>
+          <label style={{fontSize:14,fontWeight:600,display:'block',marginBottom:6}}>Email</label>
+          <input value={email} onChange={e=>setEmail(e.target.value)} placeholder="e.g., example@email.com"
+            style={{width:'100%',padding:'12px 16px',borderRadius:10,border:'1px solid #e5e7eb',fontSize:14,outline:'none'}}/>
+        </div>
+        <div>
+          <label style={{fontSize:14,fontWeight:600,display:'block',marginBottom:8}}>Pain/Massage Areas</label>
+          <div style={{display:'flex',gap:0,marginBottom:12}}>
+            <button onClick={()=>setAreaTab('focus')}
+              style={{flex:1,padding:'10px 16px',borderRadius:'10px 0 0 10px',border:'1px solid #e5e7eb',fontSize:14,fontWeight:500,cursor:'pointer',
+                background:areaTab==='focus'?'#fff':'#f9fafb',color:areaTab==='focus'?'#e11d48':'#6b7280',
+                borderColor:areaTab==='focus'?'#e11d48':'#e5e7eb'}}>
+              Focus
+            </button>
+            <button onClick={()=>setAreaTab('avoid')}
+              style={{flex:1,padding:'10px 16px',borderRadius:'0 10px 10px 0',border:'1px solid #e5e7eb',fontSize:14,fontWeight:500,cursor:'pointer',
+                background:areaTab==='avoid'?'#fff':'#f9fafb',color:areaTab==='avoid'?'#e11d48':'#6b7280',
+                borderColor:areaTab==='avoid'?'#e11d48':'#e5e7eb'}}>
+              Avoid
+            </button>
+          </div>
+          <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
+            {bodyParts.map(part=>{
+              const active=currentAreas.includes(part);
+              return (
+                <button key={part} onClick={()=>toggleArea(part)}
+                  style={{padding:'6px 14px',borderRadius:9999,border:active?'2px solid #e11d48':'1px solid #e5e7eb',fontSize:13,fontWeight:500,cursor:'pointer',
+                    background:active?'#fff1f2':'#fff',color:active?'#e11d48':'#6b7280'}}>
+                  {part}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div>
+          <label style={{fontSize:14,fontWeight:600,display:'block',marginBottom:6}}>Notes <span style={{fontWeight:400,color:'#9ca3af'}}>(Optional)</span></label>
+          <textarea value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Any special requirements or requests" rows={3}
+            style={{width:'100%',padding:'12px 16px',borderRadius:10,border:'1px solid #e5e7eb',fontSize:14,outline:'none',resize:'vertical'}}/>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// =============================================
+// BOOKING PAGE
+// =============================================
+function BookingPage({onNavigateHome}){
+  const [step,setStep]=useState(0);
+  const [completed,setCompleted]=useState([]);
+  const [selectedServiceIds,setSelectedServiceIds]=useState([]);
+  const [selections,setSelections]=useState([]);
+  const [selectedDate,setSelectedDate]=useState('');
+  const [selectedTime,setSelectedTime]=useState('');
+  const [bookingComplete,setBookingComplete]=useState(false);
+
+  const allServices=SERVICE_CATEGORIES.flatMap(c=>c.services);
+
+  const toggleService=(id)=>{
+    setSelectedServiceIds(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id]);
+  };
+
+  const goNext=()=>{
+    if(step===5){
+      setBookingComplete(true);
+      return;
+    }
+    const newCompleted=[...completed];
+    if(!newCompleted.includes(step))newCompleted.push(step);
+    setCompleted(newCompleted);
+    if(step===0){
+      const sels=selectedServiceIds.map(id=>{
+        const existing=selections.find(s=>s.serviceId===id);
+        return existing||{serviceId:id,optionId:null,therapistId:null,price:null,duration:null};
+      });
+      setSelections(sels);
+    }
+    setStep(step+1);
+  };
+
+  const goPrev=()=>{if(step>0)setStep(step-1);};
+
+  const onSelectOption=(idx,optionId,price,duration)=>{
+    setSelections(prev=>{const next=[...prev];next[idx]={...next[idx],optionId,price,duration};return next;});
+  };
+
+  const onSelectTherapist=(idx,therapistId)=>{
+    setSelections(prev=>{const next=[...prev];next[idx]={...next[idx],therapistId};return next;});
+  };
+
+  const totalPrice=selections.reduce((sum,s)=>{
+    const svc=allServices.find(x=>x.id===s.serviceId);
+    return sum+(s.price||svc?.price||0);
+  },0);
+
+  const totalDuration=selections.reduce((sum,s)=>{
+    const svc=allServices.find(x=>x.id===s.serviceId);
+    return sum+(s.duration||svc?.duration||0);
+  },0);
+
+  const canNext=()=>{
+    if(step===0)return selectedServiceIds.length>0;
+    if(step===1)return selections.every(s=>s.optionId);
+    if(step===2)return selections.every(s=>s.therapistId);
+    if(step===3)return true;
+    if(step===4)return selectedDate&&selectedTime;
+    return true;
+  };
+
+  if(bookingComplete){
+    return (
+      <div style={{minHeight:'100vh',background:'#fafafa',display:'flex',alignItems:'center',justifyContent:'center'}}>
+        <div style={{textAlign:'center',maxWidth:480,padding:40}}>
+          <div style={{width:80,height:80,borderRadius:'50%',background:'#e11d48',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 24px'}}>
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          <h2 style={{fontSize:32,fontWeight:900,color:'#111',marginBottom:12}}>Booking Confirmed!</h2>
+          <p style={{color:'#6b7280',fontSize:16,marginBottom:32,lineHeight:1.6}}>Thank you for choosing Serenity Spa. We'll send a confirmation to your phone shortly.</p>
+          <button onClick={onNavigateHome}
+            style={{padding:'14px 32px',borderRadius:9999,background:'linear-gradient(135deg,#f43f5e,#db2777)',color:'#fff',fontWeight:700,fontSize:16,border:'none',cursor:'pointer',boxShadow:'0 10px 25px rgba(244,63,94,0.3)'}}>
+            Back to Home
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{minHeight:'100vh',background:'#fafafa'}}>
+      <header style={{background:'#fff',borderBottom:'1px solid #f3f4f6',padding:'12px 24px',display:'flex',alignItems:'center',justifyContent:'space-between',position:'sticky',top:0,zIndex:50}}>
+        <div style={{display:'flex',alignItems:'center',gap:12}}>
+          <button onClick={onNavigateHome} style={{background:'none',border:'none',cursor:'pointer',display:'flex',alignItems:'center',gap:6,color:'#6b7280',fontSize:14,fontWeight:500,padding:'4px 0'}}>
+            <ArrowLeftIcon/> Home
+          </button>
+          <span style={{color:'#e5e7eb'}}>|</span>
+          <span style={{fontWeight:800,fontSize:18,color:'#111'}}>{BRAND.name.toLowerCase()}</span>
+        </div>
+      </header>
+
+      <div style={{maxWidth:800,margin:'0 auto',padding:'20px 24px 60px'}}>
+        <div style={{textAlign:'center',marginBottom:8}}>
+          <h1 style={{fontWeight:800,fontSize:20,color:'#111'}}>{BRAND.name.toLowerCase()}</h1>
+          <p style={{color:'#6b7280',fontSize:13}}>{BRAND.address}</p>
+        </div>
+        <h2 style={{textAlign:'center',fontSize:32,fontWeight:900,color:'#e11d48',marginBottom:4}}>Bookable Services</h2>
+        <p style={{textAlign:'center',color:'#6b7280',marginBottom:8}}>Choose the treatment you need.</p>
+
+        <Stepper current={step} completed={completed}/>
+        <StepNav onPrev={goPrev} onNext={goNext} showPrev={step>0}
+          nextLabel={step===5?'Book Now':'Next'} nextDisabled={!canNext()}/>
+
+        {step===0&&<Step1 selectedIds={selectedServiceIds} onToggle={toggleService}/>}
+        {step===1&&<Step2 selections={selections} onSelectOption={onSelectOption}/>}
+        {step===2&&<Step3 selections={selections} onSelectTherapist={onSelectTherapist}/>}
+        {step===3&&<Step4 selections={selections} totalPrice={totalPrice} totalDuration={totalDuration}/>}
+        {step===4&&<Step5 selectedDate={selectedDate} setSelectedDate={setSelectedDate}
+          selectedTime={selectedTime} setSelectedTime={setSelectedTime}
+          totalPrice={totalPrice} totalDuration={totalDuration} selCount={selections.length}/>}
+        {step===5&&<Step6 selections={selections} totalPrice={totalPrice} totalDuration={totalDuration}
+          selectedDate={selectedDate} selectedTime={selectedTime}/>}
+
+        <StepNav onPrev={goPrev} onNext={goNext} showPrev={step>0}
+          nextLabel={step===5?'Book Now':'Next'} nextDisabled={!canNext()}/>
+      </div>
+    </div>
+  );
+}
+
+// =============================================
+// ROOT APP — PAGE ROUTER
+// =============================================
+function App(){
+  const [page,setPage]=useState('home');
+
+  const navigateToBooking=()=>{
+    setPage('booking');
+    window.scrollTo(0,0);
+  };
+
+  const navigateToHome=()=>{
+    setPage('home');
+    window.scrollTo(0,0);
+  };
+
+  if(page==='booking'){
+    return <BookingPage onNavigateHome={navigateToHome}/>;
+  }
+
+  return <HomePage onNavigateBooking={navigateToBooking}/>;
+}
+
+ReactDOM.render(<App/>,document.getElementById('root'));
+</script>
+</body>
+</html>
